@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: ol2_pgvector
+    environment:
+      POSTGRES_USER: ol2admin
+      POSTGRES_PASSWORD: ol2secret
+      POSTGRES_DB: ol2_tactical
+    ports:
+      - "5432:5432"
+    volumes:
+      - ol2_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ol2admin -d ol2_tactical"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: ol2_tactical_v3
+    environment:
+      DB_MODE: sqlite
+      HOST: 0.0.0.0
+      PORT: 8008
+    ports:
+      - "8008:8008"
+    volumes:
+      - ./data:/app/data
+      - ./rules:/app/rules
+      - ./prompts:/app/prompts
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  ol2_pgdata:

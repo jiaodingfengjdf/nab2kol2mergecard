@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBA2K ONLINE 2 · 合卡概率算法与智能博弈平台 V4.0</title>
+  <link rel="stylesheet" href="/css/style.css?v=4.2" />
+</head>
+<body>
+  <!-- 全屏球馆聚光灯背景层（本地高清游戏素材） -->
+  <div class="arena-wallpaper"></div>
+  <div class="arena-vignette"></div>
+
+  <div class="platform-shell">
+    <!-- ==================== 左侧导航栏（专业算法平台框架） ==================== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/ol2-crest.svg" alt="NBA2K OL2" class="brand-svg" />
+      </div>
+
+      <nav class="side-nav">
+        <div class="nav-group-title">核心工作台</div>
+        <button class="nav-item active" data-view="arena">
+          <span class="nav-ico">⚡</span>
+          <div>
+            <div class="nav-t">突破指挥大厅</div>
+            <div class="nav-s">升星 &amp; 四大流派领航</div>
+          </div>
+        </button>
+        <button class="nav-item" data-view="lab">
+          <span class="nav-ico">📊</span>
+          <div>
+            <div class="nav-t">算法仿真实验室</div>
+            <div class="nav-s">蒙特卡洛 · DP · 生存曲线</div>
+          </div>
+        </button>
+        <button class="nav-item" data-view="dbhub">
+          <span class="nav-ico">🗄️</span>
+          <div>
+            <div class="nav-t">实盘库 &amp; RAG进化</div>
+            <div class="nav-s">贝叶斯校准 · 流水 · 导入</div>
+          </div>
+        </button>
+        <button class="nav-item" data-view="armory">
+          <span class="nav-ico">🏀</span>
+          <div>
+            <div class="nav-t">球星卡库 &amp; 正EV扫描</div>
+            <div class="nav-s">版本搜索 · 挂单核验</div>
+          </div>
+        </button>
+      </nav>
+
+      <!-- 底部实时引擎状态胶囊 -->
+      <div class="sidebar-footer">
+        <div class="engine-pill">
+          <span class="dot-live"></span>
+          <span id="sideEngineStatus">FastAPI + SQLite 在线</span>
+        </div>
+        <div class="side-mini-stats">
+          <div><span>实盘样本</span><strong id="sideTotalEvents">0 手</strong></div>
+          <div><span>当前连黑</span><strong id="sideFailStreak">0 手</strong></div>
+        </div>
+        <div class="side-tool-row">
+          <button class="ghost-btn" id="btnSound">音效: 开</button>
+          <button class="ghost-btn" id="btnRole">普通视图</button>
+          <button class="ghost-btn" id="btnConfig">设置</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== 右侧主平台内容区 ==================== -->
+    <div class="main-stage">
+      <!-- 顶部极简广播条 -->
+      <header class="top-broadcast">
+        <div class="tb-left">
+          <span class="tb-tag">SEASON 2026</span>
+          <h1 class="tb-heading" id="pageHeading">突破指挥大厅</h1>
+          <span class="tb-sub" id="pageSub">录入背包主卡星级与 1突底卡，实时领航每一步点击</span>
+        </div>
+        <div class="tb-right">
+          <button class="ghost-btn" id="btnUndoStep" disabled>↺ 撤回一步</button>
+          <button class="ghost-btn" id="btnResetBag">重置背包</button>
+          <button class="ai-drawer-trigger" id="btnToggleAi">
+            <span class="ai-pulse"></span>
+            <span>DeepSeek 战术军师</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== 视图 1：突破指挥大厅（宽敞沉浸式 2K 舞台） ==================== -->
+      <section class="workspace active" id="view-arena">
+        <!-- 沉浸式三槽位突破祭坛（还原 NBA2KOL2 真实突破大厅） -->
+        <div class="breakthrough-altar">
+          <!-- 左卡槽：主卡（真实球星头像 + 2KOL2 五边形突数盾牌 + 六边形星槽） -->
+          <div class="altar-card main-slot">
+            <div class="slot-header">
+              <span class="slot-badge blue">MAIN CARD · 主卡</span>
+              <button type="button" id="openArmory" class="ghost-btn">前往球星卡库 →</button>
+            </div>
+
+            <div class="player-stage">
+              <div class="portrait-wrap">
+                <img id="playerPortrait" class="player-img" alt="Player" />
+                <div class="card-series-tag" id="cardSeriesTag">HISTORIC</div>
+              </div>
+
+              <!-- 100% 复刻 OL2 游戏内五边形突数盾牌 + 3枚六边形星槽 -->
+              <div class="ol2-emblem-box">
+                <div class="ol2-shield-ring">
+                  <div class="ol2-shield-num" id="shieldRankNum">6</div>
+                </div>
+                <div class="ol2-hex-stars" id="mainStarHexes" title="点击点亮或取消星级"></div>
+                <div class="ol2-equiv-label" id="mainEquivHint">6突 · 32张当量</div>
+              </div>
+            </div>
+
+            <!-- 简洁主卡突数切换条 -->
+            <div class="rank-pill-row" id="mainRankTabs">
+              <button class="r-pill" data-rank="0">纯1突</button>
+              <button class="r-pill" data-rank="2">2突</button>
+              <button class="r-pill" data-rank="3">3突</button>
+              <button class="r-pill" data-rank="4">4突</button>
+              <button class="r-pill" data-rank="5">5突</button>
+              <button class="r-pill active" data-rank="6">6突</button>
+            </div>
+          </div>
+
+          <!-- 中央：动态能量概率环（官方概率 / 实盘贝叶斯校准） -->
+          <div class="altar-center">
+            <div class="energy-ring-wrap">
+              <svg class="energy-svg" viewBox="0 0 180 180">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38BDF8" />
+                    <stop offset="55%" stop-color="#2563EB" />
+                    <stop offset="100%" stop-color="#F43F5E" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="90" cy="90" r="76" />
+                <circle class="ring-progress" id="ringProgress" cx="90" cy="90" r="76" stroke="url(#ringGrad)" />
+              </svg>
+              <div class="ring-inner">
+                <div class="ring-mode" id="ringModeLabel">升星突破</div>
+                <div class="ring-pct" id="ringPctVal">100%</div>
+                <div class="ring-sub" id="ringCalibSub">本步成功率</div>
+              </div>
+            </div>
+            <div class="altar-vs-line">
+              <span id="altarSlotFlow">1突(胚子) + 6张1突 ➔ 3突1星</span>
+            </div>
+            <div class="altar-gap-pill" id="altarGapPill">距 7突满突 差 32 张当量</div>
+          </div>
+
+          <!-- 右卡槽：背包 1突底卡 + 副卡胚子槽 -->
+          <div class="altar-card sub-slot">
+            <div class="slot-header">
+              <span class="slot-badge red">MATERIAL · 背包材料</span>
+              <span class="price-inline" id="livePrice">暂无实时挂单</span>
+            </div>
+
+            <label class="quote">1突单卡价（万合同费）
+              <input id="unitPrice" type="number" min="0.0001" max="100000" step="0.0001" placeholder="选填，如 2.5">
+              <small id="pricePreview"></small>
+            </label>
+            <div class="bag-counter-hero">
+              <div class="bch-label">手头闲置 1突底卡</div>
+              <div class="bch-controls">
+                <button class="circle-step" id="btnBagMinus">−</button>
+                <input type="number" id="inpOwned1" class="hero-num-input" min="0" max="500" value="7" />
+                <button class="circle-step" id="btnBagPlus">+</button>
+              </div>
+              <div class="quick-chips">
+                <button class="q-chip" data-v="3">3张</button>
+                <button class="q-chip" data-v="7">7张</button>
+                <button class="q-chip" data-v="12">12张</button>
+                <button class="q-chip" data-v="16">16张</button>
+                <button class="q-chip" data-v="24">24张</button>
+              </div>
+            </div>
+
+            <div class="embryo-row">
+              <label class="e-lbl">高突 / 带星副卡胚子槽</label>
+              <select id="selEmbryo" class="clean-select">
+                <option value="0" selected>无（仅使用上方 1突底卡）</option>
+                <option value="2">已有 1张【2突】副卡 (2当量)</option>
+                <option value="3">已有 1张【2突1星】副卡 (3当量)</option>
+                <option value="4">已有 1张【3突】副卡 (4当量)</option>
+                <option value="6">已有 1张【3突1星】副卡 (6当量)</option>
+                <option value="8">已有 1张【4突】副卡 (8当量)</option>
+                <option value="10">已有 1张【4突1星】副卡 (10当量)</option>
+                <option value="12">已有 1张【4突2星】副卡 (12当量)</option>
+                <option value="14">已有 1张【4突3星】副卡 (14当量)</option>
+                <option value="16">已有 1张【5突】副卡 (16当量)</option>
+                <option value="20">已有 1张【5突1星】副卡 (20当量)</option>
+                <option value="24">已有 1张【5突2星】副卡 (24当量)</option>
+                <option value="28">已有 1张【5突3星】副卡 (28当量)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 四大流派横向轻量切换条（告别密密麻麻的文字卡片） -->
+        <div class="playbook-strip" id="playbookStrip"></div>
+
+        <!-- 核心执行指挥卡片（宽敞清晰：路线步骤 + 单一明确操作 + 大号触感按钮） -->
+        <div class="command-deck" id="commandDeck">
+          <div class="cd-top">
+            <div class="cd-info">
+              <div class="cd-tag-row">
+                <span class="cd-screen-pill" id="navUiScreen">升星突破 · 100% 必成</span>
+                <span class="cd-sample-pill" id="uiSampleBadge">实盘校准就绪</span>
+              </div>
+              <h2 class="cd-title" id="navStepTitle">正在规划最优第一步...</h2>
+              <p class="cd-desc" id="navPlaybookDesc"></p>
+            </div>
+          </div>
+
+          <!-- 水平分步路线条 -->
+          <div class="horizontal-stepper" id="navRoadmapBox"></div>
+
+          <!-- 执行大按钮区 -->
+          <div id="navActionStarUp" class="cta-bar" style="display:none;">
+            <button class="cta-primary blue" id="btnExecStarUp">
+              ✓ 我已在游戏里完成这步 100% 升星 ➔ 自动扣卡进入下一步
+            </button>
+          </div>
+
+          <div id="navActionLucky" class="cta-bar dual" style="display:none;">
+            <button class="cta-primary win" id="btnExecLuckyWin">
+              <span class="cta-big">✓ 成了！</span>
+              <span class="cta-sub" id="btnExecWinSub">写入数据库并自动推进</span>
+            </button>
+            <button class="cta-primary lose" id="btnExecLuckyLose">
+              <span class="cta-big">✕ 炸了！</span>
+              <span class="cta-sub" id="btnExecLoseSub">写入数据库并按余卡重算</span>
+            </button>
+          </div>
+
+          <div class="valuation" id="cardValuation" aria-live="polite"></div>
+          <div id="liveActionToast" class="live-toast" style="display:none;"></div>
+        </div>
+
+        <!-- 底部 4 枚疏朗指标卡 -->
+        <div class="telemetry-row">
+          <div class="tel-card">
+            <div class="tel-k">固定基准 / 下一手预测</div>
+            <div class="tel-d" id="modelNotice"></div>
+            <div class="tel-v blue-txt" id="kpiProbPair">--% / --%</div>
+            <div class="tel-d" id="kpiGapInfo">距下一突缺口 -- 张</div>
+          </div>
+          <div class="tel-card">
+            <div class="tel-k">本步 1突卡数期望 EV</div>
+            <div class="tel-v" id="kpiCardEv">-- 张</div>
+            <div class="tel-d" id="kpiCardWinLose">成净赚 -- / 炸亏 --</div>
+          </div>
+          <div class="tel-card">
+            <div class="tel-k">拍卖行合同费期望 EV</div>
+            <div class="tel-v" id="kpiWanEv">-- 万</div>
+            <div class="tel-d" id="kpiBreakEven">盈亏平衡价 -- 万</div>
+          </div>
+          <div class="tel-card">
+            <div class="tel-k">连败记录与游程检验</div>
+            <div class="tel-v" id="kpiStreakNum">连黑 0 手</div>
+            <div class="tel-d" id="kpiStreakTip">历史连败不提高下一手胜率</div>
+          </div>
+        </div>
+        <details class="glass-panel learn-panel" id="arenaLearn">
+          <summary>本手预测依据 · 固定与动态模型对照</summary>
+          <div id="arenaComparison"></div>
+        </details>
+      </section>
+
+      <!-- ==================== 视图 2：算法仿真实验室（全栈真可视化图表） ==================== -->
+      <section class="workspace" id="view-lab">
+        <div class="lab-toolbar">
+          <div>
+            <span class="slot-badge blue">STOCHASTIC LAB</span>
+            <strong id="labContextTitle" style="margin-left:10px; font-size:15px;">实时同步当前背包主卡与行情参数</strong>
+          </div>
+          <div style="display:grid;gap:7px">
+            <button class="cta-sm blue" id="btnRunLab">重新运行 10,000 次蒙特卡洛仿真</button>
+            <small id="labRunStatus" role="status" aria-live="polite" style="color:#7dd3fc"></small>
+          </div>
+        </div>
+
+        <div class="lab-grid-2">
+          <!-- 图表 1：赌徒破产生存胜率双曲线（Bold 副卡合大 vs 无限+1单点） -->
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h3>有限库存登顶胜率曲线（Bold 合大副卡 vs 无限+1）</h3>
+                <p>直观对比 1~32 张 1突底卡下两种流派的真实晋级胜率差值</p>
+              </div>
+              <span class="chip-blue" id="labMaxEdgeBadge">最大优势 +0.0%</span>
+            </div>
+            <canvas id="chartSurvival" width="600" height="270" class="lab-canvas"></canvas>
+          </div>
+
+          <!-- 图表 2：10,000 次蒙特卡洛成本分布直方图 -->
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h3>10,000 次蒙特卡洛冲级耗卡分布 &amp; CVaR95 尾部风险</h3>
+                <p id="labMcSummary">P10 欧皇 / P50 中位 / P90 非酋 / CVaR95 极值</p>
+              </div>
+              <span class="chip-red" id="labCvarBadge">CVaR95: -- 张</span>
+            </div>
+            <canvas id="chartMonteCarlo" width="600" height="270" class="lab-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 图表 3：Bellman DP 1突→7突 全局最省钱决策树 -->
+        <div class="glass-panel" style="margin-top:20px;">
+          <div class="panel-head">
+            <div>
+              <h3>Bellman 动态规划：1突 → 7突(满突) 全局最优养成路线</h3>
+              <p id="labDpSummary">自动对比每级【拍卖行直购 / 100%稳升 / 最优幸运突破】的最低期望合同费</p>
+            </div>
+            <span class="chip-blue" id="labDpSavings">最优总计 -- 万</span>
+          </div>
+          <div class="dp-cards-row" id="labDpCards"></div>
+        </div>
+
+        <!-- 图表 4：全星级 带星主卡 × 带星副卡 交互概率热力矩阵 -->
+        <div class="glass-panel" style="margin-top:20px;">
+          <div class="panel-head">
+            <div>
+              <h3>NBA2KOL2 全星级（X突Y星）幸运突破概率矩阵热力图</h3>
+              <p>选择格子查看实盘。调整次数可比较各组合在指定次数内至少成功一次的概率。蓝格为直接升星。</p>
+            </div>
+          </div>
+          <div class="attempt-controls">
+            <select id="attemptMode" class="clean-select" aria-label="概率模型">
+              <option value="auto">大厅采用模型</option>
+              <option value="fixed">固定概率</option>
+              <option value="streak">对照 · 连败档位</option>
+              <option value="day">对照 · 跨天</option>
+              <option value="interval">对照 · 时间间隔</option>
+              <option value="form">对照 · 近期冷热</option>
+              <option value="switch">对照 · 跨组合前序</option>
+              <option value="sequence">对照 · 成败序列</option>
+            </select>
+            <label for="attemptCount">计划尝试 <strong id="attemptLabel">1 次</strong></label>
+            <input type="range" min="1" max="100" value="1" id="attemptCount">
+            <div id="attemptPresets"></div>
+          </div>
+          <div id="attemptDetail" aria-live="polite"></div>
+          <details style="margin:10px 0;color:#a6b8ce;font-size:12px;line-height:1.8">
+            <summary style="cursor:pointer">模型怎么学习，何时采用动态预测？</summary>
+            同组合跨球星统计，按北京时间先预测后学习，成功后连败归零。跨天和间隔相对同组合上一手，间隔按 1、10、60 分钟分档。
+            最近 10 手成功数相对基准期望偏离超过一个标准差时记为偏热或偏冷。序列取最近 3 手，左旧右新。跨组合前序按切换前最多 3 手的组合及成败顺序匹配，仅用于切换后的第一手。
+            每种模型采用 20 手基准先验。至少 30 次可评分预测、当前分组至少 5 手，全程和最近 30 手的 Brier 误差都低于固定值，
+            累计对数似然比至少为 ln(120)，才参与推荐。多个合格模型选累计对数似然比最大的一个。未达标就用固定值。
+            时间信息仅用于第一手，后续假设连续失败并更新非时间特征，单独对照时间模型时后续回到固定值。对照不会修改大厅推荐。
+            这些是预测筛选规则，不能证明游戏存在时间机制或保底。
+          </details>
+          <div class="matrix-scroll" id="labStarMatrix"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 3：实盘数据库 & RAG 进化中心 ==================== -->
+      <section class="workspace" id="view-dbhub">
+        <div class="valuation" id="allValuation"></div>
+        <div class="db-kpi-row">
+          <div class="tel-card">
+            <div class="tel-k">数据库实盘总手数</div>
+            <div class="tel-v blue-txt" id="dbStatTotal">0</div>
+          </div>
+          <div class="tel-card">
+            <div class="tel-k">游程随机性检验 Z 值</div>
+            <div class="tel-v" id="dbStatRuns">0.00</div>
+            <div class="tel-d" id="dbStatRunsText">等待更多实盘样本</div>
+          </div>
+          <div class="tel-card">
+            <div class="tel-k">当前视角与 RBAC 隔离</div>
+            <div class="tel-v" id="dbStatRole">普通玩家视图</div>
+            <div class="tel-d">可在左侧切换维护者透视 α/β 参数</div>
+          </div>
+          <div class="tel-card">
+            <div class="tel-k">历史导入批次</div>
+            <div class="tel-v" id="dbStatBatches">0 批</div>
+            <div class="tel-d">支持按 batch_id 一键无损回滚</div>
+          </div>
+        </div>
+
+        <div class="lab-grid-2" style="margin-top:20px;">
+          <!-- 左：贝叶斯校准后验表 -->
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h3>组合桶贝叶斯后验自进化台账</h3>
+                <p>遗忘因子 γ=0.99 · 单手限幅 ±0.5pp 防过拟合</p>
+              </div>
+              <button class="ghost-btn" id="btnExportAudit">导出 JSON</button>
+            </div>
+            <div class="table-wrap" style="max-height:360px;">
+              <table class="ol2-table" id="auditBucketTable"></table>
+            </div>
+          </div>
+
+          <!-- 右：实盘事件流水（支持单条误录删除） -->
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h3>数据库实盘流水（RAG 检索源）</h3>
+                <p>每一手成败均生成 128 维上下文向量，供 DeepSeek 实时召回</p>
+              </div>
+              <button class="ghost-btn" id="btnRefreshDb">刷新数据</button>
+            </div>
+            <div class="table-wrap" style="max-height:360px;">
+              <table class="ol2-table" id="eventsStreamTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 批量 CSV/JSON 导入与回滚区 -->
+        <div class="glass-panel" style="margin-top:20px;">
+          <div class="panel-head">
+            <div>
+              <h3>批量战绩导入（幂等去重预检 &amp; 无损回滚）</h3>
+              <p>粘贴 CSV 或 JSON 流水，支持带星组合如 <code>6突+3突1星</code> 或标准 <code>3+2</code></p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="ghost-btn" id="btnLoadSampleCsv">填入示例 CSV</button>
+              <button class="cta-sm blue" id="btnPrecheckImport">1. 幂等预检</button>
+              <button class="cta-sm red" id="btnCommitImport" disabled>2. 确认入库</button>
+            </div>
+          </div>
+          <textarea id="importTextArea" class="clean-textarea" rows="4" placeholder="timestamp,bucket,outcome,strategy_id,note&#10;2026-12-18T14:00:00Z,6突+3突1星,fail,one_shot,第一发测试"></textarea>
+          <div id="precheckReportBox" class="precheck-banner" style="display:none;"></div>
+          <div id="batchHistoryBox" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 4：球星卡库 & 正期望套利扫描 ==================== -->
+      <section class="workspace" id="view-armory">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div>
+              <h3>球星卡库 · 合卡与直购成本对比</h3>
+              <p>只使用 60 秒内的完整交易行挂单。缺失或过期时暂停金额计算。</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <label class="ghost-btn" style="cursor:pointer;">
+                📷 上传突破截图 OCR 识卡
+                <input type="file" id="ocrInput" accept="image/*" style="display:none;" />
+              </label>
+              <button class="cta-sm blue" id="btnRefreshScanner">刷新套利扫描</button>
+            </div>
+          </div>
+          <input class="clean-input" id="cardFilter" placeholder="筛选已收藏球星" aria-label="筛选已收藏球星"><p id="marketStatus" role="status"></p><div class="armory-grid" id="armoryGrid"></div>
+        </div>
+
+        <!-- 添加/编辑自定义球星档案 -->
+        <div class="glass-panel" style="margin-top:20px;">
+          <div class="panel-head">
+            <div>
+              <h3>添加球星</h3>
+              <p>输入中文名、英文名或姓氏，按球队和年份选择版本。头像来自 2K 球探室。</p>
+            </div>
+          </div>
+          <div class="armory-form">
+            <input type="text" id="newPlayerName" class="clean-input" placeholder="球星名称，如：史蒂文·亚当斯 (现役)" />
+            <div id="playerMatches" class="player-matches"></div>
+            <div role="status" id="playerStatus"></div>
+            <button class="cta-sm blue" id="btnSavePlayerCard">添加到卡库</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== 右侧可抽拉 DeepSeek 战术军师抽屉 ==================== -->
+  <aside class="ai-drawer" id="aiDrawer">
+    <div class="ai-drawer-head">
+      <div>
+        <div class="ai-title">DeepSeek 战术军师 <span class="ver-mini">V4.1-Flash RAG</span></div>
+        <div class="ai-sub">实时绑定当前主卡星级 · 背包库存 · 历史数据库</div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <select id="selModel" class="clean-select compact">
+          <option value="deepseek-flash|disabled|none" selected>极速秒回</option>
+          <option value="deepseek-flash|enabled|low">思考链</option>
+          <option value="deepseek-v4-pro|enabled|high">V4-Pro 大师</option>
+        </select>
+        <button class="ghost-btn" id="btnCloseAi">✕</button>
+      </div>
+    </div>
+
+    <div class="threads">
+      <select class="clean-select" id="threadList" aria-label="切换对话"></select>
+      <button class="ghost-btn" id="newThread">＋ 新建</button>
+      <button class="ghost-btn" id="deleteThread">删除</button>
+      <small id="threadHint" role="status">对话保存在此浏览器中</small>
+    </div>
+    <div class="ai-chat-stream" id="chatStream">
+      <div class="ai-bubble assistant">
+        <strong>V4.0 平台已就绪！</strong><br/>
+        已同步你当前的背包状态与数据库实盘流水。随时问我：<br/>
+        • 当前卡数走哪个流派最稳？<br/>
+        • 炸了之后剩的零头怎么滚雪球？<br/>
+        • 2+1 连败3次，接下来点 4+3，7张够吗？<br/>
+        记录示例：2+1 成败成，3+1 败败。核对后点击确认才入库。
+      </div>
+    </div>
+
+    <div class="ai-quick-row">
+      <button class="q-chip ai-q" data-q="结合我手头当前主卡星级和1突库存，直接告诉我四大流派里最推荐哪一步，第一步先点什么？">当前最优流派</button>
+      <button class="q-chip ai-q" data-q="如果这一手炸了，剩下的卡怎么靠升星和滚雪球补救？">炸后补救路线</button>
+      <button class="q-chip ai-q" data-q="对比我直接给主卡升星锁星保底 vs 合副卡冲幸运突破，数学上差多少？">主卡锁星 vs 副卡冲</button>
+    </div>
+
+    <div class="ai-input-bar">
+      <textarea id="chatInput" rows="2" placeholder="例如：2+1 连成3次，现在有7张，想点4+3"></textarea>
+      <button class="cta-sm blue" id="btnSendChat">推演</button>
+    </div>
+  </aside>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-backdrop" id="configModal" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>DeepSeek API 与平台内核设置</h3>
+        <button class="ghost-btn" id="btnCloseConfig">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="m-field">
+          <span>DeepSeek API Key（已配置本地生效）</span>
+          <input type="password" id="cfgApiKey" class="clean-input" placeholder="sk-..." />
+        </label>
+        <label class="m-field">
+          <span>API Base URL</span>
+          <input type="text" id="cfgBaseUrl" class="clean-input" value="https://api.deepseek.com" />
+        </label>
+        <label class="m-field">
+          <span>维护者核验口令（查看 α/β 贝叶斯参数）</span>
+          <input type="password" id="cfgAdminToken" class="clean-input" placeholder="仅当前页面使用" />
+        </label>
+        <div id="cfgBalanceOut" class="tel-d" style="margin-top:6px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="ghost-btn" id="btnCheckBalance">查询余额</button>
+        <button class="cta-sm blue" id="btnSaveConfig">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js?v=4.3"></script>
+</body>
+</html>

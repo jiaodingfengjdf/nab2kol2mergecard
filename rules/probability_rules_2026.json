@@ -1,0 +1,102 @@
+{
+  "version": "ol2-official-2026-v2-star",
+  "effective_date": "2026-12-18",
+  "source": "NBA2K Online 2 官方养成体系（7突+升星进度条+带星幸运突破，突破0合同费手续费）",
+  "market_tax_rate": 0.25,
+  "max_lucky_cap": 0.93,
+  "equivalent_1_rank_cards": {
+    "1": 1,
+    "2": 2,
+    "3": 4,
+    "4": 8,
+    "5": 16,
+    "6": 32,
+    "7": 64
+  },
+  "star_system_table": {
+    "1": { "base_equiv": 1, "next_equiv": 2, "max_stars": 0, "cards_per_star": 1, "states": [{ "stars": 0, "equiv": 1, "label": "1突" }] },
+    "2": {
+      "base_equiv": 2,
+      "next_equiv": 4,
+      "max_stars": 1,
+      "cards_per_star": 1,
+      "states": [
+        { "stars": 0, "equiv": 2, "label": "2突" },
+        { "stars": 1, "equiv": 3, "label": "2突1星" }
+      ]
+    },
+    "3": {
+      "base_equiv": 4,
+      "next_equiv": 8,
+      "max_stars": 1,
+      "cards_per_star": 2,
+      "states": [
+        { "stars": 0, "equiv": 4, "label": "3突" },
+        { "stars": 1, "equiv": 6, "label": "3突1星" }
+      ]
+    },
+    "4": {
+      "base_equiv": 8,
+      "next_equiv": 16,
+      "max_stars": 3,
+      "cards_per_star": 2,
+      "states": [
+        { "stars": 0, "equiv": 8, "label": "4突" },
+        { "stars": 1, "equiv": 10, "label": "4突1星" },
+        { "stars": 2, "equiv": 12, "label": "4突2星" },
+        { "stars": 3, "equiv": 14, "label": "4突3星" }
+      ]
+    },
+    "5": {
+      "base_equiv": 16,
+      "next_equiv": 32,
+      "max_stars": 3,
+      "cards_per_star": 4,
+      "states": [
+        { "stars": 0, "equiv": 16, "label": "5突" },
+        { "stars": 1, "equiv": 20, "label": "5突1星" },
+        { "stars": 2, "equiv": 24, "label": "5突2星" },
+        { "stars": 3, "equiv": 28, "label": "5突3星" }
+      ]
+    },
+    "6": {
+      "base_equiv": 32,
+      "next_equiv": 64,
+      "max_stars": 3,
+      "cards_per_star": 8,
+      "states": [
+        { "stars": 0, "equiv": 32, "label": "6突" },
+        { "stars": 1, "equiv": 40, "label": "6突1星" },
+        { "stars": 2, "equiv": 48, "label": "6突2星" },
+        { "stars": 3, "equiv": 56, "label": "6突3星" }
+      ]
+    },
+    "7": { "base_equiv": 64, "next_equiv": 64, "max_stars": 0, "cards_per_star": 0, "states": [{ "stars": 0, "equiv": 64, "label": "7突(满突)" }] }
+  },
+  "lucky_breakthrough_table": {
+    "2": { "main_rank": 2, "target_rank": 3, "main_equiv": 2, "upgrade_full_need": 2, "min_sub": 1, "max_sub": 1, "unit_rate": 0.48, "max_prob": 0.48 },
+    "3": { "main_rank": 3, "target_rank": 4, "main_equiv": 4, "upgrade_full_need": 4, "min_sub": 1, "max_sub": 3, "unit_rate": 0.24, "max_prob": 0.72 },
+    "4": { "main_rank": 4, "target_rank": 5, "main_equiv": 8, "upgrade_full_need": 8, "min_sub": 1, "max_sub": 7, "unit_rate": 0.12, "max_prob": 0.84 },
+    "5": { "main_rank": 5, "target_rank": 6, "main_equiv": 16, "upgrade_full_need": 16, "min_sub": 1, "max_sub": 15, "unit_rate": 0.06, "max_prob": 0.90 },
+    "6": { "main_rank": 6, "target_rank": 7, "main_equiv": 32, "upgrade_full_need": 32, "min_sub": 1, "max_sub": 31, "unit_rate": 0.03, "max_prob": 0.93 }
+  },
+  "lucky_formula_rule": "任意主卡(1突当量 E_main < 64，所属下一整突当量 E_next = 2^L，剩余满额缺口 Delta = E_next - E_main) 与任意副卡(1突当量 E_sub < Delta) 进行【幸运突破】时，单次直达下一整突成功率为 p0 = min(0.93, 0.96 * E_sub / Delta)。若 E_sub >= Delta 则直接走【升星突破】100% 稳升。",
+  "pad_reference": {
+    "after_immediate_success_rate": 0.316,
+    "after_2_to_3_fails_rate": 0.579,
+    "disclaimer": "社区统计相关性基线（刚成后立点约 31.6%，垫 2-3 手失败后约 57.9%），系统同时基于个人实盘流水做一阶条件马尔可夫与游程检验校准。"
+  },
+  "bayesian_defaults": {
+    "n0": 20.0,
+    "gamma": 0.99,
+    "single_step_clamp_pp": 0.005,
+    "min_effective_n": 5.0,
+    "tail_alert_prob": 0.05
+  },
+  "strategy_reliability_defaults": {
+    "initial_score": 1.0,
+    "eta": 0.05,
+    "low_threshold": 0.70,
+    "strategies": ["one_shot", "split", "pad_then_main", "bold_all_in"]
+  }
+}

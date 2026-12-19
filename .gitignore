@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.sqlite*
+backend/settings.json
+.env
+.env.*
+.venv/
+venv/
+*.log

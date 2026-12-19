@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 54" fill="none">
+  <defs>
+    <linearGradient id="nbaBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0F2A6B"/>
+    </linearGradient>
+    <linearGradient id="nbaRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+  <!-- Slanted NBA Broadcast Shield -->
+  <polygon points="10,4 58,4 50,50 2,50" fill="url(#nbaBlue)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+  <polygon points="34,4 58,4 50,50 26,50" fill="url(#nbaRed)"/>
+  <!-- Basketball arc motif -->
+  <circle cx="30" cy="27" r="13" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.4"/>
+  <text x="11" y="34" font-family="Impact, 'Arial Black', sans-serif" font-style="italic" font-size="22" fill="#FFFFFF" letter-spacing="0.5">2K</text>
+  <!-- Title -->
+  <text x="64" y="25" font-family="Impact, 'Segoe UI Black', sans-serif" font-style="italic" font-size="18" fill="url(#chrome)" letter-spacing="1.2">NBA2K OL2</text>
+  <rect x="64" y="31" width="108" height="15" rx="3" fill="rgba(37,99,235,0.22)" stroke="rgba(56,189,248,0.45)" stroke-width="0.9"/>
+  <text x="71" y="42" font-family="'Microsoft YaHei', sans-serif" font-weight="700" font-size="9.5" fill="#7DD3FC" letter-spacing="1.4">QUANT BREAKTHROUGH</text>
+</svg>
